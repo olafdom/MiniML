@@ -24,6 +24,7 @@ list(APPEND CMAKE_PREFIX_PATH "${PYBIND11_CMAKE_DIR}")
 find_package(pybind11 CONFIG REQUIRED)
 
 pybind11_add_module(_core 
+    src/genetic.cpp
     src/knn.cpp 
     src/bindings.cpp
     src/utils/metrics.cpp

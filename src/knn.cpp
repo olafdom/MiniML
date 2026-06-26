@@ -1,4 +1,4 @@
-#include "knn.hpp"
+ #include "knn.hpp"
 
 KNN::KNN(int dim, std::vector<double> vectors, std::vector<int> labels, DistanceMetric distanceMetric) : 
     dim(dim), 

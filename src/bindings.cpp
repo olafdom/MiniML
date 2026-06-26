@@ -1,6 +1,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h> 
 #include <pybind11/numpy.h>
+#include "genetic.hpp"
 #include "knn.hpp"
 #include "matrix.hpp"
 
@@ -57,4 +58,37 @@ PYBIND11_MODULE(_core, m) {
              py::arg("sample"), 
              py::arg("k"),
              "Predicts the label for a given sample point using K-Nearest Neighbors");
+
+    py::class_<GeneticOptions>(m, "_GeneticOptions")
+        .def(py::init<>())
+        .def_readwrite("population_size", &GeneticOptions::population_size)
+        .def_readwrite("generations", &GeneticOptions::generations)
+        .def_readwrite("mutation_rate", &GeneticOptions::mutation_rate)
+        .def_readwrite("crossover_rate", &GeneticOptions::crossover_rate)
+        .def_readwrite("tournament_size", &GeneticOptions::tournament_size)
+        .def_readwrite("elitism", &GeneticOptions::elitism)
+        .def_readwrite("mutation_scale", &GeneticOptions::mutation_scale)
+        .def_readwrite("seed", &GeneticOptions::seed);
+
+    py::class_<GeneticResult>(m, "_GeneticResult")
+        .def_readonly("best_chromosome", &GeneticResult::best_chromosome)
+        .def_readonly("best_fitness", &GeneticResult::best_fitness)
+        .def_readonly("generations_run", &GeneticResult::generations_run)
+        .def_readonly("fitness_history", &GeneticResult::fitness_history);
+
+    py::class_<GeneticOptimizer>(m, "_GeneticOptimizer")
+        .def(py::init<std::vector<std::pair<double, double>>, GeneticOptions>(),
+             py::arg("bounds"),
+             py::arg("options"))
+        .def("maximize",
+             [](GeneticOptimizer& optimizer, py::function fitness_fn) {
+                 auto fitness = [fitness_fn](const std::vector<double>& chromosome) {
+                     py::object value = fitness_fn(chromosome);
+                     return value.cast<double>();
+                 };
+
+                 return optimizer.maximize(fitness);
+             },
+             py::arg("fitness_fn"),
+             "Maximizes a Python fitness function using a genetic algorithm");
 }
